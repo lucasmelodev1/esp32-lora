@@ -1,0 +1,67 @@
+[package]
+edition      = "2024"
+name         = "esp32-rust"
+rust-version = "1.88"
+version      = "0.1.0"
+
+[[bin]]
+name = "esp32-rust"
+path = "./src/bin/main.rs"
+
+[dependencies]
+esp-backtrace = { version = "0.18.0", features = ["esp32", "println"] }
+esp-println = { version = "0.16.1", features = ["esp32", "log-04"] }
+
+esp-hal = { version = "~1.0", features = ["esp32", "unstable"] }
+
+esp-rtos = { version = "0.2.0", features = [
+  "embassy",
+  "esp-radio",
+  "log-04",
+  "esp32",
+] }
+
+embassy-time = "0.5.0"
+embassy-executor = "0.9.0"
+embassy-net = { version = "0.7.0", features = [
+    "dhcpv4",
+    "medium-ethernet",
+    "tcp",
+    "udp",
+] }
+
+esp-bootloader-esp-idf = { version = "0.4.0", features = ["esp32"] }
+embedded-io = "0.6.1"
+embedded-io-async = "0.6.1"
+esp-alloc = "0.9.0"
+esp-radio = { version = "0.17.0", features = [
+  "esp32",
+  "unstable",
+  "wifi",
+  "log-04",
+] }
+
+static_cell = "2.1.0"
+
+[profile.dev]
+# Rust debug is too slow.
+# For debug builds always builds with some optimization
+opt-level = "s"
+
+[profile.release]
+codegen-units    = 1     # LLVM can perform better optimizations using a single thread
+debug            = 2
+debug-assertions = true
+incremental      = false
+lto              = 'fat'
+opt-level        = 's'
+overflow-checks  = false
+
+[features]
+esp32 = [
+    "esp-backtrace/esp32",
+    "esp-bootloader-esp-idf/esp32",
+    "esp-hal/esp32",
+    "esp-rtos/esp32",
+    "esp-radio/esp32",
+]
